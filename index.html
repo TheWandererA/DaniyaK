@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="am">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>መወዳ ትምህርት ቤት - የወደፊት መማሪያ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cyber-cyan: #00f2ff;
+        --cyber-magenta: #ff00ff;
+        --cyber-bg: #050510;
+      }
+      body {
+        font-family: "Noto Sans Ethiopic", sans-serif;
+        background-color: var(--cyber-bg);
+        color: #e2e8f0;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+      .cyber-grid {
+        background-image: linear-gradient(
+            rgba(0, 242, 255, 0.05) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+        background-size: 30px 30px;
+      }
+      .hologram-card {
+        background: rgba(10, 20, 40, 0.6);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 242, 255, 0.2);
+        box-shadow: 0 0 20px rgba(0, 242, 255, 0.05);
+      }
+      .neon-text-cyan {
+        text-shadow: 0 0 10px rgba(0, 242, 255, 0.8);
+        color: var(--cyber-cyan);
+      }
+      .neon-text-magenta {
+        text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+        color: var(--cyber-magenta);
+      }
+
+      .scan-line {
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--cyber-cyan),
+          transparent
+        );
+        width: 100%;
+        position: absolute;
+        animation: scan 4s infinite linear;
+        z-index: 10;
+      }
+      @keyframes scan {
+        0% {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+      }
+      .glow-button {
+        transition: all 0.3s;
+        border: 1px solid rgba(0, 242, 255, 0.3);
+      }
+      .glow-button:hover {
+        background: var(--cyber-cyan);
+        color: #000;
+        box-shadow: 0 0 30px var(--cyber-cyan);
+      }
+      .glow-button-magenta {
+        border: 1px solid rgba(255, 0, 255, 0.3);
+      }
+      .glow-button-magenta:hover {
+        background: var(--cyber-magenta);
+        color: #fff;
+        box-shadow: 0 0 30px var(--cyber-magenta);
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .animate-float {
+        animation: float 4s infinite ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="cyber-grid min-h-screen">
+    <div id="root"></div>
+
+    <script type="module">
+      import React, { useState, useEffect } from "https://esm.sh/react@19.2.3";
+      import ReactDOM from "https://esm.sh/react-dom@19.2.3/client";
+      import {
+        Home,
+        Cpu,
+        CheckSquare,
+        ArrowLeft,
+        Sparkles,
+        Activity,
+        Shield,
+        Play,
+        Terminal,
+        Zap,
+        Globe,
+        Clock,
+        Brain,
+        BookOpen,
+        Search,
+      } from "https://esm.sh/lucide-react@0.475.0";
+
+      const DIGESTION_TYPES = [
+        {
+          title: "ፊዚካላዊ መፈጨት (Physical Digestion)",
+          desc: "ምግብን በጥርሳችን በማድቀቅና በጨጓራ ግፊት ወደ ትናንሽ ክፍሎች የመስበር ሂደት ነው።",
+        },
+        {
+          title: "ኬሚካላዊ መፈጨት (Chemical Digestion)",
+          desc: "ኢንዛይሞችና አሲዶችን በመጠቀም ምግብን ወደ ንጥረ ነገሮች የመቀየር ሂደት ነው።",
+        },
+      ];
+
+      const ORGANS = {
+        mouth: {
+          name: "አፍ",
+          english: "Mouth Unit",
+          color: "#00f2ff",
+          icon: "👄",
+          description:
+            "የምግብ መፈጨት ሂደት የሚጀምረው በአፍ ውስጥ ነው። ጥርሶቻችን ምግብን ያደቃሉ፤ ምራቅ ደግሞ ምግብን ያለሰልሳል።",
+          facts: [
+            "ፊዚካላዊ መፈጨት በጥርስ ይጀምራል",
+            "ኬሚካላዊ መፈጨት በምራቅ ይጀምራል",
+            "ምላስ ጣዕም ይለያል",
+          ],
+        },
+        esophagus: {
+          name: "የምግብ ቧንቧ",
+          english: "Esophagus Conduit",
+          color: "#f59e0b",
+          icon: "🦒",
+          description:
+            "ምግብን ከአፍ ወደ ጨጓራ የሚወስድ አስተላላፊ ቧንቧ ነው። በጡንቻዎች ግፊት ምግብን ያስተላልፋል።",
+          facts: ["ርዝመቱ 25 ሴ.ሜ ነው", "ፔሪስታልሲስ በተባለ ግፊት ይሰራል", "አስተላላፊ ቧንቧ ነው"],
+        },
+        stomach: {
+          name: "ጨጓራ",
+          english: "Stomach Reactor",
+          color: "#10b981",
+          icon: "🥣",
+          description:
+            "ምግብ የሚከማችበትና የሚፈጭበት ኃይለኛ ሪአክተር ነው። በጠንካራ አሲድ አማካኝነት ምግብን ወደ ፈሳሽነት ይቀይራል።",
+          facts: ["ሃይድሮክሎሪክ አሲድ ይጠቀማል", "ከ2-4 ሰዓት ይፈጫል", "ፕሮቲን ይሰብራል"],
+        },
+        liver: {
+          name: "ጉበት",
+          english: "Liver Processing Unit",
+          color: "#8b5cf6",
+          icon: "🧪",
+          description:
+            "ጉበት የሰውነታችን ዋና የማጣሪያ ማዕከል ነው። ሐሞት በማምረት ስብን ለመፍጨትና መርዛማ ነገሮችን ለማስወገድ ይረዳል።",
+          facts: ["ሐሞት (Bile) ያመርታል", "መርዛማ ነገሮችን ያጣራል", "ትልቁ እጢ ነው"],
+        },
+        small_intestine: {
+          name: "ትንሹ አንጀት",
+          english: "Core Nutrient Extractor",
+          color: "#ec4899",
+          icon: "➰",
+          description:
+            "ምግብ ተፈጭቶ ካለቀ በኋላ ንጥረ ነገሮች ወደ ደም የሚገቡበት ዋናው ቦታ ነው። በጣም ረጅም እና የተራቀቀ ክፍል ነው።",
+          facts: ["6 ሜትር ይረዝማል", "90% ንጥረ ነገር እዚህ ይመጣል", "ቪሊ የተባሉ ክፍሎች አሉት"],
+        },
+        large_intestine: {
+          name: "ትልቁ አንጀት",
+          english: "Waste Recycling Center",
+          color: "#3b82f6",
+          icon: "🧻",
+          description:
+            "ውሃን ከመለየቱ በተጨማሪ አላስፈላጊ የምግብ ቅሪቶችን ወደ ቆሻሻነት የሚቀይር ማጠናቀቂያ ክፍል ነው።",
+          facts: ["ውሃ ይመጣል", "ቆሻሻ ያከማቻል", "ጠቃሚ ባክቴሪያዎች አሉት"],
+        },
+      };
+
+      const BIO_QUIZ = [
+        // 10 MCQs
+        {
+          q: "የምግብ መፈጨት የሚጀምረው በየትኛው ክፍል ነው?",
+          type: "mcq",
+          options: ["ጨጓራ", "አፍ", "ትንሹ አንጀት", "ጉበት"],
+          correct: 1,
+        },
+        {
+          q: "ምራቅ ምን አይነት መፈጨት ያካሂዳል?",
+          type: "mcq",
+          options: ["ፊዚካላዊ", "ኬሚካላዊ", "ሁለቱንም", "ምንም"],
+          correct: 1,
+        },
+        {
+          q: "ጥርሶች ምን አይነት መፈጨት ያካሂዳሉ?",
+          type: "mcq",
+          options: ["ኬሚካላዊ", "ፊዚካላዊ", "ብዝሃዊ", "አሲዳማ"],
+          correct: 1,
+        },
+        {
+          q: "ምግብን ከአፍ ወደ ጨጓራ የሚወስደው ቧንቧ?",
+          type: "mcq",
+          options: ["የአየር ቧንቧ", "የምግብ ቧንቧ", "ደም ስር", "አንጀት"],
+          correct: 1,
+        },
+        {
+          q: "አሲድ በመጠቀም ምግብን የሚፈጨው የትኛው ነው?",
+          type: "mcq",
+          options: ["ጉበት", "አፍ", "ጨጓራ", "ትልቁ አንጀት"],
+          correct: 2,
+        },
+        {
+          q: "ሐሞትን (Bile) የሚያመነጨው የትኛው ክፍል ነው?",
+          type: "mcq",
+          options: ["ኩላሊት", "ልብ", "ጉበት", "ሳንባ"],
+          correct: 2,
+        },
+        {
+          q: "ንጥረ ነገሮች ወደ ደም የሚመጠጡት የት ነው?",
+          type: "mcq",
+          options: ["ትንሹ አንጀት", "ትልቁ አንጀት", "ጨጓራ", "አፍ"],
+          correct: 0,
+        },
+        {
+          q: "ውሃን ከምግብ ቅሪት ውስጥ የሚመጥው የትኛው ነው?",
+          type: "mcq",
+          options: ["ትንሹ አንጀት", "ትልቁ አንጀት", "ጉበት", "ምራቅ"],
+          correct: 1,
+        },
+        {
+          q: "ምግብን ለማለስለስና ለማርጠብ የሚረዳው?",
+          type: "mcq",
+          options: ["ውሃ", "ሐሞት", "ምራቅ", "አሲድ"],
+          correct: 2,
+        },
+        {
+          q: "የምግብ መፈጨት ሂደት መጨረሻ የሚወገደው ምንድን ነው?",
+          type: "mcq",
+          options: ["ንጥረ ነገር", "ውሃ", "ቆሻሻ", "አየር"],
+          correct: 2,
+        },
+
+        // 10 Fill in the blanks
+        {
+          q: "የምግብ መፈጨት በሁለት ይከፈላል፤ እነሱም ፊዚካላዊ እና ____ ናቸው።",
+          type: "fill",
+          answer: "ኬሚካላዊ",
+        },
+        {
+          q: "ምግብን ወደ ትናንሽ ክፍሎች ለመስበር ጥርሳችንን መጠቀም ____ መፈጨት ይባላል።",
+          type: "fill",
+          answer: "ፊዚካላዊ",
+        },
+        {
+          q: "በአፋችን ውስጥ የሚገኘው ____ ምግብን ለማለስለስ ይረዳል።",
+          type: "fill",
+          answer: "ምራቅ",
+        },
+        {
+          q: "ምግብ ከአፍ ወደ ጨጓራ የሚጓዘው በ____ በኩል ነው።",
+          type: "fill",
+          answer: "የምግብ ቧንቧ",
+        },
+        { q: "____ በሰውነታችን ውስጥ ትልቁ እጢ ነው።", type: "fill", answer: "ጉበት" },
+        {
+          q: "ንጥረ ነገሮች ወደ ደም የሚገቡት በ____ አንጀት በኩል ነው።",
+          type: "fill",
+          answer: "ትንሹ",
+        },
+        {
+          q: "የተፈጨ ምግብ ቅሪት በ____ አንጀት ውስጥ ቆሻሻ ሆኖ ይከማቻል።",
+          type: "fill",
+          answer: "ትልቁ",
+        },
+        {
+          q: "ጨጓራ ውስጥ የሚገኘው ____ ባክቴሪያዎችን ለመግደል ይረዳል።",
+          type: "fill",
+          answer: "አሲድ",
+        },
+        { q: "____ ስብን ለመፍጨት የሚረዳ ፈሳሽ ነው።", type: "fill", answer: "ሐሞት" },
+        {
+          q: "የምግብ መፈጨት የመጨረሻው ደረጃ ____ ማስወገድ ነው።",
+          type: "fill",
+          answer: "ቆሻሻ",
+        },
+
+        // 5 True/False
+        { q: "ምግብ መፈጨት የሚጀምረው በጨጓራ ውስጥ ነው።", type: "tf", correct: "False" },
+        { q: "ትንሹ አንጀት ከትልቁ አንጀት ይረዝማል።", type: "tf", correct: "True" },
+        { q: "ምራቅ ለኬሚካላዊ መፈጨት ይረዳል።", type: "tf", correct: "True" },
+        { q: "ምግብ በጉበት ውስጥ በቀጥታ ያልፋል።", type: "tf", correct: "False" },
+        { q: "ትልቁ አንጀት ንጥረ ነገሮችን ወደ ደም ይልካል።", type: "tf", correct: "False" },
+      ];
+
+      const LearningApp = () => {
+        const [module, setModule] = useState("hub");
+        const [view, setView] = useState("home");
+        const [selectedId, setSelectedId] = useState(null);
+        const [quizIdx, setQuizIdx] = useState(0);
+        const [score, setScore] = useState(0);
+        const [ansStatus, setAnsStatus] = useState(null);
+        const [userInput, setUserInput] = useState("");
+
+        const resetView = (newView, newModule = module) => {
+          setView(newView);
+          setModule(newModule);
+          setQuizIdx(0);
+          setScore(0);
+          setAnsStatus(null);
+          setUserInput("");
+        };
+
+        const handleAnswer = (val) => {
+          if (ansStatus !== null) return;
+          const currentQ = BIO_QUIZ[quizIdx];
+          let isCorrect = false;
+
+          if (currentQ.type === "mcq") isCorrect = val === currentQ.correct;
+          else if (currentQ.type === "fill")
+            isCorrect = val.trim() === currentQ.answer;
+          else if (currentQ.type === "tf") isCorrect = val === currentQ.correct;
+
+          setAnsStatus(isCorrect ? "correct" : "wrong");
+          if (isCorrect) setScore(score + 1);
+
+          setTimeout(() => {
+            if (quizIdx < BIO_QUIZ.length - 1) {
+              setQuizIdx(quizIdx + 1);
+              setAnsStatus(null);
+              setUserInput("");
+            } else setView("result");
+          }, 1500);
+        };
+
+        if (module === "hub") {
+          return React.createElement(
+            "div",
+            {
+              className:
+                "min-h-screen flex flex-col items-center justify-center p-6 text-center relative",
+            },
+            React.createElement(
+              "div",
+              { className: "mb-12 animate-float" },
+              React.createElement(
+                "div",
+                {
+                  className:
+                    "text-cyan-500 font-mono text-xs tracking-[0.5em] mb-4",
+                },
+                "TERMINAL INITIALIZED"
+              ),
+              React.createElement(
+                "h1",
+                {
+                  className: "text-5xl md:text-7xl font-black text-white mb-6",
+                },
+                "መወዳ ትምህርት ቤት"
+              ),
+              React.createElement(
+                "p",
+                { className: "text-slate-400 max-w-lg mx-auto" },
+                "ሁለገብ የቴክኖሎጂ መማሪያ ስርዓት። የሚፈልጉትን የትምህርት ዘርፍ ይምረጡ።"
+              )
+            ),
+            React.createElement(
+              "div",
+              { className: "grid md:grid-cols-2 gap-8 w-full max-w-4xl" },
+              React.createElement(
+                "button",
+                {
+                  onClick: () => resetView("home", "bio"),
+                  className:
+                    "hologram-card p-10 rounded-[3rem] border-cyan-500/30 group hover:border-cyan-400 transition-all hover:-translate-y-2",
+                },
+                React.createElement(
+                  "div",
+                  {
+                    className:
+                      "w-20 h-20 bg-cyan-500/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-cyan-500 group-hover:text-black transition-all",
+                  },
+                  React.createElement(Activity, { size: 40 })
+                ),
+                React.createElement(
+                  "h2",
+                  { className: "text-2xl font-black text-white mb-2" },
+                  "የምግብ ስርዓተ-እንሽርሽሪት"
+                ),
+                React.createElement(
+                  "p",
+                  { className: "text-slate-400 text-sm" },
+                  "የሰውነታችንን ባዮሎጂካዊ ሂደቶች በዝርዝር ይማሩ።"
+                )
+              ),
+              React.createElement(
+                "button",
+                {
+                  onClick: () => resetView("home", "tense"),
+                  className:
+                    "hologram-card p-10 rounded-[3rem] border-magenta-500/30 group hover:border-magenta-400 transition-all hover:-translate-y-2",
+                },
+                React.createElement(
+                  "div",
+                  {
+                    className:
+                      "w-20 h-20 bg-magenta-500/10 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-magenta-500 group-hover:text-white transition-all",
+                  },
+                  React.createElement(Clock, { size: 40 })
+                ),
+                React.createElement(
+                  "h2",
+                  { className: "text-2xl font-black text-white mb-2" },
+                  "የእንግሊዝኛ ጊዜያት"
+                ),
+                React.createElement(
+                  "p",
+                  { className: "text-slate-400 text-sm" },
+                  "12ቱን የእንግሊዝኛ ጊዜያት በቀላሉ ይረዱ።"
+                )
+              )
+            ),
+            React.createElement(
+              "div",
+              {
+                className:
+                  "mt-16 text-[12px] text-slate-500 font-mono font-bold tracking-[0.3em] uppercase",
+              },
+              "Developed by AK and Daniya Nuredin"
+            )
+          );
+        }
+
+        if (module === "bio") {
+          if (view === "home") {
+            return React.createElement(
+              "div",
+              { className: "min-h-screen p-6 max-w-7xl mx-auto" },
+              React.createElement(
+                "button",
+                {
+                  onClick: () => setModule("hub"),
+                  className:
+                    "mb-8 text-cyan-400 flex items-center gap-2 font-bold hover:underline",
+                },
+                React.createElement(ArrowLeft, { size: 18 }),
+                "ወደ ዋናው ማውጫ ተመለስ"
+              ),
+              React.createElement(
+                "div",
+                { className: "grid lg:grid-cols-12 gap-8" },
+                React.createElement(
+                  "div",
+                  { className: "lg:col-span-7 flex flex-col gap-6" },
+                  React.createElement(
+                    "div",
+                    {
+                      className:
+                        "hologram-card p-8 rounded-3xl border-l-8 border-cyan-500",
+                    },
+                    React.createElement(
+                      "h3",
+                      { className: "text-xl font-black text-cyan-400 mb-4" },
+                      "የምግብ መፈጨት ዓይነቶች"
+                    ),
+                    React.createElement(
+                      "div",
+                      { className: "grid gap-4" },
+                      DIGESTION_TYPES.map((t, idx) =>
+                        React.createElement(
+                          "div",
+                          { key: idx, className: "bg-white/5 p-4 rounded-xl" },
+                          React.createElement(
+                            "div",
+                            { className: "font-bold text-white" },
+                            t.title
+                          ),
+                          React.createElement(
+                            "div",
+                            { className: "text-slate-400 text-sm" },
+                            t.desc
+                          )
+                        )
+                      )
+                    )
+                  ),
+                  React.createElement(
+                    "div",
+                    {
+                      className:
+                        "hologram-card rounded-[3rem] p-10 relative overflow-hidden",
+                    },
+                    React.createElement("div", { className: "scan-line" }),
+                    React.createElement(
+                      "svg",
+                      {
+                        viewBox: "0 0 400 600",
+                        className: "w-full h-auto opacity-90",
+                      },
+                      React.createElement("ellipse", {
+                        cx: 200,
+                        cy: 300,
+                        rx: 140,
+                        ry: 280,
+                        fill: "rgba(0, 242, 255, 0.05)",
+                        stroke: "rgba(0, 242, 255, 0.2)",
+                        strokeWidth: 2,
+                      }),
+                      Object.entries(ORGANS).map(([id, org]) => {
+                        if (id === "mouth")
+                          return React.createElement("circle", {
+                            key: id,
+                            cx: 200,
+                            cy: 60,
+                            r: 25,
+                            fill: org.color,
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                        if (id === "esophagus")
+                          return React.createElement("rect", {
+                            key: id,
+                            x: 195,
+                            y: 85,
+                            width: 10,
+                            height: 90,
+                            fill: org.color,
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                        if (id === "stomach")
+                          return React.createElement("ellipse", {
+                            key: id,
+                            cx: 180,
+                            cy: 210,
+                            rx: 50,
+                            ry: 40,
+                            fill: org.color,
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                        if (id === "liver")
+                          return React.createElement("path", {
+                            key: id,
+                            d: "M 120 180 Q 100 200 120 230 L 165 230 Q 175 220 165 180 Z",
+                            fill: org.color,
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                        if (id === "small_intestine")
+                          return React.createElement("path", {
+                            key: id,
+                            d: "M 175 250 Q 150 280 175 310 Q 200 340 175 370 Q 150 400 175 430",
+                            fill: "none",
+                            stroke: org.color,
+                            strokeWidth: 18,
+                            strokeLinecap: "round",
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                        if (id === "large_intestine")
+                          return React.createElement("path", {
+                            key: id,
+                            d: "M 230 440 Q 240 440 240 430 L 240 300 Q 240 280 220 280 L 160 280 Q 140 280 140 300 L 140 440",
+                            fill: "none",
+                            stroke: org.color,
+                            strokeWidth: 22,
+                            strokeLinecap: "round",
+                            className:
+                              "cursor-pointer hover:brightness-125 transition-all",
+                            onClick: () => {
+                              setSelectedId(id);
+                              setView("detail");
+                            },
+                          });
+                      })
+                    )
+                  )
+                ),
+                React.createElement(
+                  "div",
+                  { className: "lg:col-span-5 flex flex-col gap-6" },
+                  React.createElement(
+                    "h2",
+                    { className: "text-3xl font-black text-white" },
+                    "የስርዓቱ ክፍሎች"
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "grid gap-3" },
+                    Object.entries(ORGANS).map(([id, org]) =>
+                      React.createElement(
+                        "button",
+                        {
+                          key: id,
+                          onClick: () => {
+                            setSelectedId(id);
+                            setView("detail");
+                          },
+                          className:
+                            "hologram-card p-4 rounded-xl flex items-center gap-4 border-l-4 transition-all hover:scale-105",
+                          style: { borderLeftColor: org.color },
+                        },
+                        React.createElement(
+                          "span",
+                          { className: "text-2xl" },
+                          org.icon
+                        ),
+                        React.createElement(
+                          "div",
+                          { className: "text-left" },
+                          React.createElement(
+                            "div",
+                            { className: "font-bold text-white" },
+                            org.name
+                          ),
+                          React.createElement(
+                            "div",
+                            { className: "text-[10px] text-slate-500" },
+                            org.english
+                          )
+                        )
+                      )
+                    )
+                  ),
+                  React.createElement(
+                    "button",
+                    {
+                      onClick: () => setView("quiz"),
+                      className:
+                        "glow-button text-cyan-400 py-6 rounded-2xl font-black mt-4 text-xl flex items-center justify-center gap-3",
+                    },
+                    React.createElement(CheckSquare, { size: 28 }),
+                    "ፈተናውን ጀምር (25 ጥያቄዎች)"
+                  )
+                )
+              )
+            );
+          }
+          if (view === "detail") {
+            const org = ORGANS[selectedId];
+            return React.createElement(
+              "div",
+              {
+                className:
+                  "min-h-screen p-6 max-w-4xl mx-auto flex flex-col justify-center",
+              },
+              React.createElement(
+                "button",
+                {
+                  onClick: () => setView("home"),
+                  className: "mb-8 text-cyan-400 flex items-center gap-2",
+                },
+                React.createElement(ArrowLeft, { size: 18 }),
+                "ወደ ዝርዝር ተመለስ"
+              ),
+              React.createElement(
+                "div",
+                {
+                  className: "hologram-card rounded-[3rem] p-10 border-l-8",
+                  style: { borderLeftColor: org.color },
+                },
+                React.createElement(
+                  "div",
+                  { className: "text-8xl mb-6" },
+                  org.icon
+                ),
+                React.createElement(
+                  "h1",
+                  { className: "text-5xl font-black text-white mb-2" },
+                  org.name
+                ),
+                React.createElement(
+                  "p",
+                  {
+                    className:
+                      "text-cyan-400 uppercase tracking-widest text-xs mb-8",
+                  },
+                  org.english
+                ),
+                React.createElement(
+                  "p",
+                  {
+                    className: "text-2xl text-slate-300 mb-10 leading-relaxed",
+                  },
+                  org.description
+                ),
+                React.createElement(
+                  "div",
+                  { className: "space-y-4" },
+                  org.facts.map((f, i) =>
+                    React.createElement(
+                      "div",
+                      {
+                        key: i,
+                        className: "flex gap-3 text-slate-400 text-lg",
+                      },
+                      React.createElement(Zap, {
+                        className: "text-yellow-500 shrink-0",
+                        size: 24,
+                      }),
+                      f
+                    )
+                  )
+                )
+              )
+            );
+          }
+          if (view === "quiz") {
+            const q = BIO_QUIZ[quizIdx];
+            return React.createElement(
+              "div",
+              {
+                className: "min-h-screen p-6 flex items-center justify-center",
+              },
+              React.createElement(
+                "div",
+                {
+                  className:
+                    "max-w-xl w-full hologram-card rounded-[2.5rem] p-10",
+                },
+                React.createElement(
+                  "div",
+                  { className: "flex justify-between items-center mb-6" },
+                  React.createElement(
+                    "span",
+                    { className: "text-cyan-400 font-bold" },
+                    `ጥያቄ ${quizIdx + 1} / ${BIO_QUIZ.length}`
+                  ),
+                  React.createElement(
+                    "span",
+                    { className: "text-slate-500" },
+                    q.type.toUpperCase()
+                  )
+                ),
+                React.createElement(
+                  "h2",
+                  {
+                    className:
+                      "text-2xl font-bold text-white mb-8 border-l-4 border-cyan-500 pl-4 leading-relaxed",
+                  },
+                  q.q
+                ),
+
+                q.type === "mcq" &&
+                  React.createElement(
+                    "div",
+                    { className: "space-y-4" },
+                    q.options.map((opt, i) => {
+                      let s =
+                        "border-slate-800 text-slate-400 hover:border-cyan-500";
+                      if (ansStatus !== null) {
+                        if (i === q.correct)
+                          s = "border-green-500 bg-green-500/10 text-green-400";
+                        else if (ansStatus === "wrong" && i !== q.correct)
+                          s = "opacity-20";
+                      }
+                      return React.createElement(
+                        "button",
+                        {
+                          key: i,
+                          onClick: () => handleAnswer(i),
+                          className: `w-full p-5 rounded-2xl text-left font-bold border-2 transition-all ${s}`,
+                        },
+                        opt
+                      );
+                    })
+                  ),
+
+                q.type === "fill" &&
+                  React.createElement(
+                    "div",
+                    { className: "space-y-6" },
+                    React.createElement("input", {
+                      type: "text",
+                      value: userInput,
+                      onChange: (e) => setUserInput(e.target.value),
+                      placeholder: "መልስዎን እዚህ ይጻፉ...",
+                      className:
+                        "w-full bg-black/50 border-2 border-slate-800 rounded-xl p-4 text-white font-bold focus:border-cyan-500 outline-none",
+                    }),
+                    React.createElement(
+                      "button",
+                      {
+                        onClick: () => handleAnswer(userInput),
+                        className:
+                          "w-full glow-button py-4 rounded-xl font-bold",
+                      },
+                      "መልስ አረጋግጥ"
+                    )
+                  ),
+
+                q.type === "tf" &&
+                  React.createElement(
+                    "div",
+                    { className: "grid grid-cols-2 gap-4" },
+                    ["True", "False"].map((opt) =>
+                      React.createElement(
+                        "button",
+                        {
+                          key: opt,
+                          onClick: () => handleAnswer(opt),
+                          className: `p-6 rounded-2xl border-2 font-bold transition-all ${
+                            opt === "True"
+                              ? "border-green-500/30 text-green-400 hover:bg-green-500/10"
+                              : "border-red-500/30 text-red-400 hover:bg-red-500/10"
+                          }`,
+                        },
+                        opt === "True" ? "እውነት" : "ሐሰት"
+                      )
+                    )
+                  ),
+
+                ansStatus &&
+                  React.createElement(
+                    "div",
+                    {
+                      className: `mt-6 text-center font-bold text-xl ${
+                        ansStatus === "correct"
+                          ? "text-green-400"
+                          : "text-red-400"
+                      }`,
+                    },
+                    ansStatus === "correct"
+                      ? "ትክክል ነዎት! 🌟"
+                      : `ተሳስተዋል! ትክክለኛው መልስ: ${
+                          q.type === "mcq"
+                            ? q.options[q.correct]
+                            : q.type === "tf"
+                            ? q.correct
+                            : q.answer
+                        }`
+                  )
+              )
+            );
+          }
+          if (view === "result") {
+            return React.createElement(
+              "div",
+              { className: "min-h-screen flex items-center justify-center" },
+              React.createElement(
+                "div",
+                {
+                  className:
+                    "hologram-card p-16 rounded-[4rem] text-center border-b-4 border-cyan-500",
+                },
+                React.createElement(
+                  "h2",
+                  { className: "text-4xl font-black mb-6" },
+                  "ተጠናቋል!"
+                ),
+                React.createElement(
+                  "div",
+                  { className: "text-6xl font-black text-cyan-400 mb-8" },
+                  `${score} / ${BIO_QUIZ.length}`
+                ),
+                React.createElement(
+                  "button",
+                  {
+                    onClick: () => setView("home"),
+                    className: "glow-button px-10 py-4 rounded-xl font-bold",
+                  },
+                  "ወደ መጀመሪያው ተመለስ"
+                )
+              )
+            );
+          }
+        }
+        return null;
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(LearningApp));
+    </script>
+  </body>
+</html>
